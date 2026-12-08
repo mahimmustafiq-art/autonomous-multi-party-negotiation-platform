@@ -1,0 +1,11 @@
+flowchart TD
+ subgraph A["Path A: direct negotiation"]
+  a1["api.submit_action ACCEPT"] --> a2["state, turn, schema, current OPEN offer, hash"] --> a3["private.check_mandate (acceptor)"] --> a4["2 acceptance rows + core.settle_session"]
+ end
+ subgraph B["Path B: arbitration vote"]
+  b1["api.submit_arbitration_response"] --> b2["private.check_mandate (voter)"] --> b3["arbitration_votes (append-only)"] --> b4["on SELLER ACCEPT after BUYER ACCEPT: acceptances + core.settle_session"]
+ end
+ a4 --> s1["core.settle_session: re-verify state, hash, 2 acceptances, both mandates"]
+ b4 --> s1
+ s1 --> s2["core.settlements row (immutable)"] --> s3["Session SETTLED"]
+ s1 -->|"any check fails"| fail["SETTLEMENT_FAILED, rollback"]

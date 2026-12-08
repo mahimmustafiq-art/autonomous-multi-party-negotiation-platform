@@ -1,0 +1,10 @@
+flowchart LR
+ db[("PostgreSQL: only shared medium")] -->|"agent view: own mandate + public data"| orch["Orchestrator"]
+ orch -->|"payload"| buyer["Buyer agent (WF_Party_Agent, BUYER)"]
+ orch -->|"payload"| seller["Seller agent (WF_Party_Agent, SELLER)"]
+ orch -->|"payload"| arbiter["Arbiter agent (WF_Arbiter)"]
+ buyer -->|"validated action"| orch
+ seller -->|"validated action"| orch
+ arbiter -->|"proposal or ESCALATE_HUMAN"| orch
+ orch -->|"submit_action / submit_arbiter_proposal / submit_arbitration_response"| db
+ buyer -. "no direct channel" .- seller

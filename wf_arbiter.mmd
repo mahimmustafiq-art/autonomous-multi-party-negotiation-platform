@@ -1,0 +1,15 @@
+flowchart LR
+ n0(["Execute Workflow Trigger"])
+ n1["Prepare Prompt"]
+ n2["Groq Chat"]
+ n3["Validate Action"]
+ n4{"Valid or Last Attempt?"}
+ n5["Add Feedback"]
+ n6["Final Output"]
+ n0 --> n1
+ n1 --> n2
+ n2 --> n3
+ n3 --> n4
+ n4 -->|true| n6
+ n4 -->|false| n5
+ n5 --> n2

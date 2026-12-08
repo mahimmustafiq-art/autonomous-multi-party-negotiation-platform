@@ -1,0 +1,20 @@
+flowchart TD
+ m001["001_core_schema.sql"]
+ m002["002_roles_and_privileges.sql"]
+ m001 --> m002
+ m003["003_validation_and_mandate_enforcement.sql"]
+ m002 --> m003
+ m004["004_submit_action_and_settlement.sql"]
+ m003 --> m004
+ m005["005_audit_idempotency_immutability.sql"]
+ m004 --> m005
+ m006["006_progress_and_view.sql"]
+ m005 --> m006
+ m006b["006b_seed_agent_configs.sql"]
+ m006 --> m006b
+ m007["007_arbitration_human_review.sql"]
+ m006b --> m007
+ m008["008_bench_schema.sql"]
+ m007 --> m008
+ m009["009_public_rules_today.sql"]
+ m008 --> m009
