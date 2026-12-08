@@ -1,0 +1,12 @@
+flowchart LR
+ O["WF_Negotiation_Orchestrator"]
+ P["WF_Party_Agent"]
+ A["WF_Arbiter"]
+ G["Groq chat completions API"]
+ D["Supabase PostgreSQL"]
+ O -->|"Call Party Agent"| P
+ O -->|"Call Arbiter"| A
+ O -->|"Call Party Agent (Vote)"| P
+ P -->|"Groq Chat"| G
+ A -->|"Groq Chat"| G
+ O -->|"13 Postgres nodes"| D

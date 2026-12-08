@@ -1,0 +1,16 @@
+stateDiagram-v2
+ [*] --> CREATED
+ CREATED --> ACTIVE: api.create_session
+ CREATED --> CANCELLED: api.cancel_session
+ ACTIVE --> SETTLED: valid ACCEPT
+ ACTIVE --> ARBITRATION: round limit / repeated offer / A-B-A / no progress
+ ACTIVE --> HUMAN_REVIEW: CRITICAL security event / max invalid attempts / settlement failed
+ ACTIVE --> FAILED_NO_DEAL: WALK_AWAY
+ ACTIVE --> CANCELLED: api.cancel_session
+ ARBITRATION --> SETTLED: both parties vote ACCEPT
+ ARBITRATION --> HUMAN_REVIEW: 3 failed attempts / ESCALATE_HUMAN / authz key / max invalid votes
+ ARBITRATION --> FAILED_NO_DEAL: no mandate overlap
+ ARBITRATION --> CANCELLED: api.cancel_session
+ HUMAN_REVIEW --> ACTIVE: resolve_human_review RESUME (not after arbitration)
+ HUMAN_REVIEW --> FAILED_NO_DEAL: resolve_human_review NO_DEAL
+ HUMAN_REVIEW --> CANCELLED: resolve_human_review CANCEL

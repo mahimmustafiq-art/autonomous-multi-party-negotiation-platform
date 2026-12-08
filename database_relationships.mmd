@@ -1,0 +1,18 @@
+erDiagram
+ bench_results }o--|| bench_runs : references
+ core_acceptances }o--|| core_offers : references
+ core_arbitration_votes }o--|| core_negotiation_sessions : references
+ core_arbitration_votes }o--|| core_offers : references
+ core_arbitrations }o--|| core_negotiation_sessions : references
+ core_arbitrations }o--|| core_offers : references
+ core_audit_events }o--|| core_negotiation_sessions : references
+ core_human_reviews }o--|| core_negotiation_sessions : references
+ core_idempotency_keys }o--|| core_negotiation_sessions : references
+ core_negotiation_sessions }o--|| core_offers : references
+ core_negotiation_sessions }o--|| core_parties : references
+ core_offers }o--|| core_negotiation_sessions : references
+ core_security_events }o--|| core_negotiation_sessions : references
+ core_settlements }o--|| core_negotiation_sessions : references
+ core_settlements }o--|| core_offers : references
+ private_mandates }o--|| core_negotiation_sessions : references
+ private_offer_rationales }o--|| core_offers : references

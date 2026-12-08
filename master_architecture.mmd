@@ -1,0 +1,11 @@
+flowchart LR
+ caller["Business system (webhook, header auth)"] --> orch["WF_Negotiation_Orchestrator"]
+ manual(["Manual Trigger (Demo A)"]) --> orch
+ orch -->|"n8n_runtime: EXECUTE only"| api["api.* functions (SECURITY DEFINER)"]
+ orch -->|"Execute Workflow"| party["WF_Party_Agent"]
+ orch -->|"Execute Workflow"| arb["WF_Arbiter"]
+ party -->|"chat call"| groq["Groq chat completions"]
+ arb -->|"chat call"| groq
+ api --> core["core.* tables"]
+ api -->|"check_mandate (internal)"| priv["private.* tables"]
+ bench["bench.* tables (no n8n_runtime access)"]

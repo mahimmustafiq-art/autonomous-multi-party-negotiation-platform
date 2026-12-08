@@ -1,0 +1,12 @@
+flowchart LR
+ m[("private.mandates")] --> v["api.get_agent_view"]
+ v -->|"view + config"| wf["WF_Party_Agent"]
+ wf -->|"prompt"| g["Groq"]
+ g -->|"JSON action"| wf
+ wf -->|"validated action + request_id"| sa["api.submit_action"]
+ sa --> co[("core.offers / acceptances / settlements")]
+ sa --> au[("core.audit_events / security_events")]
+ co --> ar["api.get_arbiter_view (public only)"]
+ ar --> wa["WF_Arbiter"]
+ wa -->|"prompt"| g
+ wa -->|"proposal"| sp["api.submit_arbiter_proposal"]

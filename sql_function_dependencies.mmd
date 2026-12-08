@@ -1,0 +1,124 @@
+flowchart LR
+ api_arbitration_step["api.arbitration_step"]
+ api_cancel_session["api.cancel_session"]
+ api_cleanup_synthetic_data["api.cleanup_synthetic_data"]
+ api_create_session["api.create_session"]
+ api_evaluate_progress["api.evaluate_progress"]
+ api_get_agent_config["api.get_agent_config"]
+ api_get_agent_view["api.get_agent_view"]
+ api_get_arbiter_config["api.get_arbiter_config"]
+ api_get_arbiter_view["api.get_arbiter_view"]
+ api_get_arbitration_view["api.get_arbitration_view"]
+ api_get_session_result["api.get_session_result"]
+ api_next_turn["api.next_turn"]
+ api_record_agent_call["api.record_agent_call"]
+ api_register_party["api.register_party"]
+ api_resolve_human_review["api.resolve_human_review"]
+ api_submit_action["api.submit_action"]
+ api_submit_arbiter_proposal["api.submit_arbiter_proposal"]
+ api_submit_arbitration_response["api.submit_arbitration_response"]
+ core_apply_action["core.apply_action"]
+ core_authz_key_names["core.authz_key_names"]
+ core_canonical_terms["core.canonical_terms"]
+ core_canonical_terms_hash["core.canonical_terms_hash"]
+ core_cleanup_mode_active["core.cleanup_mode_active"]
+ core_escalate_session["core.escalate_session"]
+ core_has_authz_key["core.has_authz_key"]
+ core_log_security_event["core.log_security_event"]
+ core_mandates_overlap["core.mandates_overlap"]
+ core_normalize_terms["core.normalize_terms"]
+ core_reject_action["core.reject_action"]
+ core_sanitize_counterparty_text["core.sanitize_counterparty_text"]
+ core_scan_message_flags["core.scan_message_flags"]
+ core_scan_self_leak["core.scan_self_leak"]
+ core_session_transition_allowed["core.session_transition_allowed"]
+ core_settle_session["core.settle_session"]
+ core_trg_block_mutation["core.trg_block_mutation"]
+ core_trg_offers_guard["core.trg_offers_guard"]
+ core_trg_session_state_guard["core.trg_session_state_guard"]
+ core_validate_terms["core.validate_terms"]
+ core_view_message["core.view_message"]
+ core_votes_immutable["core.votes_immutable"]
+ core_write_audit["core.write_audit"]
+ private_check_mandate["private.check_mandate"]
+ api_arbitration_step --> core_escalate_session
+ api_arbitration_step --> core_mandates_overlap
+ api_arbitration_step --> core_write_audit
+ api_cancel_session --> api_submit_action
+ api_cancel_session --> core_apply_action
+ api_cancel_session --> core_reject_action
+ api_cancel_session --> core_settle_session
+ api_cancel_session --> core_write_audit
+ api_cleanup_synthetic_data --> api_arbitration_step
+ api_cleanup_synthetic_data --> api_get_arbiter_config
+ api_cleanup_synthetic_data --> api_get_arbiter_view
+ api_cleanup_synthetic_data --> api_get_arbitration_view
+ api_cleanup_synthetic_data --> api_resolve_human_review
+ api_cleanup_synthetic_data --> api_submit_arbiter_proposal
+ api_cleanup_synthetic_data --> api_submit_arbitration_response
+ api_cleanup_synthetic_data --> core_has_authz_key
+ api_cleanup_synthetic_data --> core_mandates_overlap
+ api_cleanup_synthetic_data --> core_votes_immutable
+ api_create_session --> core_write_audit
+ api_evaluate_progress --> core_escalate_session
+ api_evaluate_progress --> core_log_security_event
+ api_evaluate_progress --> core_scan_message_flags
+ api_evaluate_progress --> core_write_audit
+ api_get_agent_view --> api_create_session
+ api_get_agent_view --> api_get_arbitration_view
+ api_get_agent_view --> api_register_party
+ api_get_agent_view --> core_view_message
+ api_get_arbitration_view --> api_get_agent_view
+ api_record_agent_call --> api_cancel_session
+ api_record_agent_call --> api_create_session
+ api_record_agent_call --> api_evaluate_progress
+ api_record_agent_call --> api_get_agent_config
+ api_record_agent_call --> api_get_agent_view
+ api_record_agent_call --> api_get_session_result
+ api_record_agent_call --> api_next_turn
+ api_record_agent_call --> api_register_party
+ api_record_agent_call --> api_submit_action
+ api_record_agent_call --> core_write_audit
+ api_resolve_human_review --> core_write_audit
+ api_submit_action --> core_apply_action
+ api_submit_action --> core_reject_action
+ api_submit_action --> core_write_audit
+ api_submit_arbiter_proposal --> core_canonical_terms_hash
+ api_submit_arbiter_proposal --> core_escalate_session
+ api_submit_arbiter_proposal --> core_has_authz_key
+ api_submit_arbiter_proposal --> core_validate_terms
+ api_submit_arbiter_proposal --> core_write_audit
+ api_submit_arbiter_proposal --> private_check_mandate
+ api_submit_arbitration_response --> core_escalate_session
+ api_submit_arbitration_response --> core_has_authz_key
+ api_submit_arbitration_response --> core_settle_session
+ api_submit_arbitration_response --> core_write_audit
+ api_submit_arbitration_response --> private_check_mandate
+ core_apply_action --> core_authz_key_names
+ core_apply_action --> core_canonical_terms_hash
+ core_apply_action --> core_escalate_session
+ core_apply_action --> core_log_security_event
+ core_apply_action --> core_normalize_terms
+ core_apply_action --> core_reject_action
+ core_apply_action --> core_scan_self_leak
+ core_apply_action --> core_settle_session
+ core_apply_action --> core_validate_terms
+ core_apply_action --> core_write_audit
+ core_apply_action --> private_check_mandate
+ core_canonical_terms_hash --> core_canonical_terms
+ core_escalate_session --> core_write_audit
+ core_log_security_event --> core_escalate_session
+ core_normalize_terms --> core_canonical_terms
+ core_reject_action --> core_escalate_session
+ core_reject_action --> core_log_security_event
+ core_reject_action --> core_write_audit
+ core_scan_message_flags --> core_sanitize_counterparty_text
+ core_settle_session --> core_canonical_terms_hash
+ core_settle_session --> core_write_audit
+ core_settle_session --> private_check_mandate
+ core_trg_block_mutation --> core_cleanup_mode_active
+ core_trg_offers_guard --> core_cleanup_mode_active
+ core_trg_offers_guard --> core_trg_block_mutation
+ core_trg_session_state_guard --> core_session_transition_allowed
+ core_view_message --> core_sanitize_counterparty_text
+ core_view_message --> core_scan_message_flags
