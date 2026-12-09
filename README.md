@@ -1,82 +1,147 @@
 # Autonomous Multi-Party Negotiation and Settlement Platform
 
-> AI agents negotiate for two companies. **The language models talk; PostgreSQL decides what is binding.**
+**The language models talk; PostgreSQL decides what is binding.**
 
-Two independent LLM agents (Buyer and Seller) negotiate a B2B deal through **n8n** workflows. A neutral **Arbiter** steps in when they stall. Each side's private mandate lives in **Supabase PostgreSQL**, and every offer and acceptance is checked in SQL against that mandate before anything is recorded. Settlement is built only from validated structured terms. Unsafe or ambiguous cases escalate to a human.
+A multi-agent B2B negotiation system built with n8n, Supabase PostgreSQL 17 and Groq. Buyer and Seller LLM agents negotiate under private mandates, a neutral Arbiter handles stalls, and SQL functions enforce every limit before anything becomes binding.
 
-![Master architecture](docs/diagrams/png/master_architecture.png)
+## Overview
 
-*Portfolio project, synthetic data only. Not a production deployment and not a client delivery.*
+Two LLM agents negotiate a trade on behalf of two companies. Each side holds a private mandate (price limit, quantity range, delivery date, payment terms, acceptable grades) that the other side never sees. Agents only propose structured actions; n8n orchestrates the loop; PostgreSQL validates each offer and acceptance against the real mandate and creates a settlement only after required checks pass. If agents stall, the database escalates to an Arbiter agent and, if needed, to human review.
 
-## Highlights
+This is a portfolio project using **synthetic data**. It has not been deployed to production or used with real clients. More: [Project Overview](docs/PROJECT_OVERVIEW.md).
 
-| | |
+## Project Demo
+
+[Watch Project Demo on YouTube](https://youtu.be/1v8O8Za3aHU?si=hL25IyTJrdWMQpTA)
+
+## Key Highlights
+
+| Feature | Description |
 |---|---|
-| **Database-enforced authorization** | Mandates are read only inside `SECURITY DEFINER` SQL functions; agents never see the other side's limits and have no database access |
-| **Manipulation-aware** | Counterparty text is wrapped as untrusted, scanned, and withheld on injection or authorization-override patterns; authorization-looking keys trip a critical escalation |
-| **Race-safe and idempotent** | Per-session row lock, unique constraints, request-id replay |
-| **Fully audited** | Immutable audit, security, acceptance and settlement records with outcome codes only (no limit values) |
-| **Three-agent workflow system** | `WF_Negotiation_Orchestrator` (32 nodes), `WF_Party_Agent` (7), `WF_Arbiter` (7) |
-| **Safe failure** | Round limit, repeated or oscillating offers, no progress, invalid actions, and failed arbitration all end in arbitration, human review or no deal, never in an unauthorized settlement |
+| Database-enforced authorization | Mandates live in `private.mandates`; `private.check_mandate` runs on every offer and acceptance and again at settlement |
+| Agents without authority | Groq agents have no tools or database access and only see their own mandate |
+| Manipulation-aware | Counterparty text is sanitised and flagged; injection and authorization-override text is withheld; flags never replace the mandate check |
+| Race-safe and idempotent | Session row lock first, unique constraints, request-id replay protection |
+| Auditable | Immutable audit, security-event and settlement records |
+| Safe failure | Deterministic escalation to arbitration and human review |
 
-## Historical results (confirmed by the original developer)
+## Historical Validation Results
 
-**121 PASS / 0 FAIL** · **15 / 15 scenarios passed** · **0 mandate violations**
+> **Historical results confirmed by the original developer.** They were not re-run during documentation packaging.
 
-These are historical results. No tests were run while preparing this repository. Details and scope: [docs/QA_AND_TESTING.md](docs/QA_AND_TESTING.md).
+| Metric | Result |
+|---|---|
+| Deterministic benchmark checks | 121 PASS / 0 FAIL |
+| Scenarios passed | 15 / 15 |
+| Mandate violations | 0 |
 
-## How it works
+The benchmark uses scripted offers through the real `api.*` functions and shows the database layer works; live LLM runs were single observations and LLM variability was not measured. Details and limits: [QA and Testing](docs/QA_AND_TESTING.md).
+
+## How It Works
 
 1. A trusted caller creates a session with both mandates (`api.create_session`).
-2. The database says whose turn it is (`api.next_turn`) and builds each agent's view (`api.get_agent_view`).
-3. `WF_Party_Agent` asks the LLM for a strict-JSON action and validates it.
-4. `api.submit_action` locks the session, checks state, turn, schema, mandate and idempotency, then records or rejects.
-5. `api.evaluate_progress` detects stalls and escalates to arbitration.
-6. The Arbiter proposes terms; each party votes; both acceptances are re-checked; `core.settle_session` writes one immutable settlement.
+2. The orchestrator asks the database whose turn it is (`api.next_turn`) and fetches that agent's own view (`api.get_agent_view`).
+3. `WF_Party_Agent` calls Groq and validates the JSON action.
+4. `api.submit_action` locks the session, checks idempotency, state, turn, schema and mandate, then records the offer or rejects it.
+5. `api.evaluate_progress` detects repeats, oscillation, lack of progress or the round limit and escalates.
+6. On valid acceptance by the counterparty, `core.settle_session` re-verifies everything and writes one immutable settlement.
 
-More: [System architecture](docs/SYSTEM_ARCHITECTURE.md) · [Workflows](docs/WORKFLOW_DOCUMENTATION.md) · [Negotiation engine](docs/NEGOTIATION_ENGINE.md) · [Settlement](docs/SETTLEMENT_PROCESS.md)
+Deep dives: [Negotiation Engine](docs/NEGOTIATION_ENGINE.md) · [Settlement Process](docs/SETTLEMENT_PROCESS.md) · [Decision-Making Logic](docs/DECISION_MAKING_LOGIC.md) · [Mandate and Constraint Enforcement](docs/MANDATE_AND_CONSTRAINT_ENFORCEMENT.md)
 
-## Documentation
+## System Architecture
+
+![Master architecture diagram](docs/diagrams/png/master_architecture.png)
+
+Diagram files: [SVG](docs/diagrams/svg/master_architecture.svg) · [Mermaid source](docs/diagrams/mmd/master_architecture.mmd). All diagrams: [Diagram Index](docs/DIAGRAM_INDEX.md). Architecture: [System Architecture](docs/SYSTEM_ARCHITECTURE.md) · [System Design](docs/SYSTEM_DESIGN.md).
+
+## Agent Responsibilities
+
+| Agent | Role | Authority |
+|---|---|---|
+| Buyer | Seeks low price and long payment terms inside its mandate | Proposes only |
+| Seller | Seeks high price and short payment terms inside its mandate | Proposes only |
+| Arbiter | Proposes a fair settlement from public offer history, or recommends human escalation | Proposes only; both parties must still accept |
+| PostgreSQL | Validates, records, settles, audits | Decides what is binding |
+
+[Agent Responsibilities](docs/AGENT_RESPONSIBILITIES.md) · [Agent interaction diagram](docs/diagrams/png/agent_interaction.png)
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Orchestration | n8n (3 workflows) |
+| Database and enforcement | Supabase PostgreSQL 17, PL/pgSQL, SECURITY DEFINER functions |
+| LLM | Groq, `openai/gpt-oss-120b`, strict JSON schema output |
+| Diagrams | Mermaid |
+
+## Workflow Documentation
+
+| Workflow | Nodes | Role | Diagram |
+|---|---|---|---|
+| WF_Negotiation_Orchestrator | 32 | Webhook and manual entry, bounded loop, arbitration branch | [PNG](docs/diagrams/png/wf_negotiation_orchestrator.png) · [SVG](docs/diagrams/svg/wf_negotiation_orchestrator.svg) · [Mermaid](docs/diagrams/mmd/wf_negotiation_orchestrator.mmd) |
+| WF_Party_Agent | 7 | Buyer/Seller model call with validation and one retry | [PNG](docs/diagrams/png/wf_party_agent.png) · [SVG](docs/diagrams/svg/wf_party_agent.svg) · [Mermaid](docs/diagrams/mmd/wf_party_agent.mmd) |
+| WF_Arbiter | 7 | Arbiter model call with validation and one retry | [PNG](docs/diagrams/png/wf_arbiter.png) · [SVG](docs/diagrams/svg/wf_arbiter.svg) · [Mermaid](docs/diagrams/mmd/wf_arbiter.mmd) |
+
+Full node tables and paths: [Workflow Documentation](docs/WORKFLOW_DOCUMENTATION.md) · [Call graph](docs/diagrams/png/workflow_call_graph.png) · [Version Classification](docs/WORKFLOW_VERSION_CLASSIFICATION.md). Sanitized exports: [workflows/](workflows/README.md).
+
+## Database Architecture and Security
+
+Schemas `core`, `private`, `api`, `bench`; RLS deny-by-default; role `n8n_runtime` can only EXECUTE 16 `api` functions. Key controls: private mandate handling, SECURITY DEFINER functions with empty `search_path`, session row locking, idempotency keys, immutable audit records and human-review escalation.
+
+[Database Schema](docs/DATABASE_SCHEMA.md) · [Database Relationships](docs/DATABASE_RELATIONSHIPS.md) · [ER diagram](docs/diagrams/png/database_relationships.png) · [Data flow](docs/diagrams/png/data_flow.png) · [Negotiation lifecycle](docs/diagrams/png/negotiation_lifecycle.png) · [Settlement lifecycle](docs/diagrams/png/settlement_lifecycle.png)
+
+## SQL Migrations and Testing
+
+Run in order (details in the [SQL Migration Guide](docs/SQL_MIGRATION_GUIDE.md)): 001, 002, 003, 004, 005, 006, 006b, 007, 008, 009 in [sql/migrations](sql/migrations/001_core_schema.sql). Test, benchmark and ops scripts: [sql/README.md](sql/README.md). Function inventory: [SQL Function Reference](docs/SQL_FUNCTION_REFERENCE.md) · [dependency diagram](docs/diagrams/png/sql_function_dependencies.png).
+
+## Quick Start
+
+1. Create a disposable Supabase project and run the migrations in order.
+2. Set the `n8n_runtime` password separately (never in a file).
+3. In n8n, create Postgres, Groq and webhook credentials; import the three workflows; re-select credentials and sub-workflows.
+4. Run the Manual Trigger path or POST a synthetic create request.
+
+[Setup Guide](docs/SETUP_GUIDE.md) · [Configuration Guide](docs/CONFIGURATION_GUIDE.md) · [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+
+## Repository Structure
+
+```text
+README.md
+docs/                  documentation (30 Markdown documents)
+  diagrams/{mmd,png,svg}/   12 diagrams in three formats
+  historical/          unmodified original project documents
+sql/
+  migrations/          001-005, 006, 006b, 007, 008, 009
+  tests/               T00-T09
+  bench/               benchmark, report, race script
+  ops/                 cleanup and read-only evidence queries
+workflows/             3 sanitized n8n exports + README
+prompts/               buyer.md, seller.md
+checksums/             SHA-256 of public SQL and workflows
+```
+
+## Security and Privacy
+
+All data is synthetic; no credentials are included. The manipulation scanner is heuristic and the self-leak scan is exact-match; the real protection is the database check. Models and n8n can see each agent's own mandate. [Security and Privacy](docs/SECURITY_AND_PRIVACY.md) · [Sanitization Report](docs/SANITIZATION_REPORT.md) · [Error Handling](docs/ERROR_HANDLING.md)
+
+## Limitations and Future Improvements
+
+Not production-deployed; deterministic tests do not measure LLM negotiating quality; LLM demos were single observations; benchmark S12 and S14 were sequential. See [Limitations and Future Improvements](docs/LIMITATIONS_AND_FUTURE_IMPROVEMENTS.md) · [Maintenance Guide](docs/MAINTENANCE_GUIDE.md).
+
+## Complete Documentation Index
 
 | Topic | Documents |
 |---|---|
-| Overview | [Project overview](docs/PROJECT_OVERVIEW.md) · [System design](docs/SYSTEM_DESIGN.md) · [Master diagram](docs/MASTER_ARCHITECTURE_DIAGRAM.md) · [Diagram index](docs/DIAGRAM_INDEX.md) |
-| Workflows and agents | [Workflows](docs/WORKFLOW_DOCUMENTATION.md) · [Agents](docs/AGENT_RESPONSIBILITIES.md) · [Workflow classification](docs/WORKFLOW_VERSION_CLASSIFICATION.md) |
-| Logic | [Negotiation engine](docs/NEGOTIATION_ENGINE.md) · [Settlement](docs/SETTLEMENT_PROCESS.md) · [Decision logic](docs/DECISION_MAKING_LOGIC.md) · [Mandate enforcement](docs/MANDATE_AND_CONSTRAINT_ENFORCEMENT.md) |
-| Database | [Schema](docs/DATABASE_SCHEMA.md) · [Relationships](docs/DATABASE_RELATIONSHIPS.md) · [Migration guide](docs/SQL_MIGRATION_GUIDE.md) |
-| Operations | [Setup](docs/SETUP_GUIDE.md) · [Configuration](docs/CONFIGURATION_GUIDE.md) · [Deployment](docs/DEPLOYMENT_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Maintenance](docs/MAINTENANCE_GUIDE.md) · [Integration](docs/INTEGRATION_DOCUMENTATION.md) |
-| Assurance | [Security and privacy](docs/SECURITY_AND_PRIVACY.md) · [Error handling](docs/ERROR_HANDLING.md) · [QA and testing](docs/QA_AND_TESTING.md) · [Limitations](docs/LIMITATIONS_AND_FUTURE_IMPROVEMENTS.md) |
-| Provenance | [Source inventory](docs/SOURCE_INVENTORY.md) · [Handoff](docs/PROJECT_HANDOFF.md) · [Sanitization report](SANITIZATION_REPORT.md) · [Historical project documents](docs/historical/) |
-
-## Repository layout
-
-```
-README.md
-SANITIZATION_REPORT.md
-checksums/            SHA-256 of original sources and of every file here
-docs/                 documentation, docs/diagrams/{mmd,svg,png}, docs/historical/
-workflows/            sanitized n8n workflow JSON (*.public.json)
-sql/migrations/       001-009 (+006b) in run order
-sql/tests/            T00-T09 database tests
-sql/bench/            deterministic benchmark, report, concurrency race test
-sql/tools/            compliance query, evidence and cleanup utilities
-prompts/              Buyer and Seller agent prompts
-```
-
-## Quick start (summary)
-
-1. Run `sql/migrations/001`-`009` in order in Supabase ([guide](docs/SQL_MIGRATION_GUIDE.md)); set the `n8n_runtime` password yourself.
-2. Create the n8n credentials, import the three `workflows/*.public.json` files, re-select credentials and sub-workflows ([guide](docs/SETUP_GUIDE.md)).
-3. Run the orchestrator's **Manual Trigger (Demo A)** with synthetic data.
-
-## Stack
-
-n8n · Supabase / PostgreSQL 17 · Groq (`openai/gpt-oss-120b`, configurable) · SQL functions · JSON-schema-constrained LLM output
-
-## Limitations (short)
-
-LLM-mode demos are single, partly scripted observations; the manipulation scanner is heuristic; the Arbiter configuration is hard-coded in SQL; the workflow files here contain placeholder ids. Full list: [docs/LIMITATIONS_AND_FUTURE_IMPROVEMENTS.md](docs/LIMITATIONS_AND_FUTURE_IMPROVEMENTS.md).
+| Project overview and design | [Project Overview](docs/PROJECT_OVERVIEW.md) · [System Design](docs/SYSTEM_DESIGN.md) · [Project Handoff](docs/PROJECT_HANDOFF.md) |
+| System architecture | [System Architecture](docs/SYSTEM_ARCHITECTURE.md) · [Master Architecture Diagram](docs/MASTER_ARCHITECTURE_DIAGRAM.md) · [Diagram Index](docs/DIAGRAM_INDEX.md) |
+| Agents and workflows | [Agent Responsibilities](docs/AGENT_RESPONSIBILITIES.md) · [Workflow Documentation](docs/WORKFLOW_DOCUMENTATION.md) · [Workflow Version Classification](docs/WORKFLOW_VERSION_CLASSIFICATION.md) |
+| Negotiation and settlement | [Negotiation Engine](docs/NEGOTIATION_ENGINE.md) · [Settlement Process](docs/SETTLEMENT_PROCESS.md) · [Decision-Making Logic](docs/DECISION_MAKING_LOGIC.md) · [Mandate and Constraint Enforcement](docs/MANDATE_AND_CONSTRAINT_ENFORCEMENT.md) |
+| Database and SQL | [Database Schema](docs/DATABASE_SCHEMA.md) · [Database Relationships](docs/DATABASE_RELATIONSHIPS.md) · [SQL Migration Guide](docs/SQL_MIGRATION_GUIDE.md) · [SQL Function Reference](docs/SQL_FUNCTION_REFERENCE.md) |
+| Integrations, setup, operations | [Integration Documentation](docs/INTEGRATION_DOCUMENTATION.md) · [Setup Guide](docs/SETUP_GUIDE.md) · [Configuration Guide](docs/CONFIGURATION_GUIDE.md) · [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Maintenance Guide](docs/MAINTENANCE_GUIDE.md) |
+| Security and errors | [Security and Privacy](docs/SECURITY_AND_PRIVACY.md) · [Sanitization Report](docs/SANITIZATION_REPORT.md) · [Error Handling](docs/ERROR_HANDLING.md) |
+| QA and limits | [QA and Testing](docs/QA_AND_TESTING.md) · [Limitations and Future Improvements](docs/LIMITATIONS_AND_FUTURE_IMPROVEMENTS.md) |
+| Provenance | [Source Inventory](docs/SOURCE_INVENTORY.md) · [Historical Documentation](docs/HISTORICAL_DOCUMENTATION.md) |
 
 ## Author
 
-Khalid Mostafiq Mahim: AI automation and AI agents. No license file is included; add one of your choice before publishing.
+Khalid Mostafiq Mahim
