@@ -10,6 +10,18 @@ The system is designed around controlled negotiation, database-enforced authoriz
 
 *Portfolio project using synthetic data. Not a production deployment or client delivery.*
 
+## Implementation Availability
+
+This repository is a public portfolio and technical documentation showcase. It provides an overview of the platform's architecture, agent responsibilities, database design, security model, workflow documentation, and historical testing evidence.
+
+The proprietary implementation artifacts, including SQL source files, database migrations, and executable n8n workflow JSON exports, are maintained separately in a private repository and are not distributed as part of this public project.
+
+This separation protects the underlying implementation while allowing reviewers to evaluate the system's design, engineering approach, and documented results.
+
+**Note:** This public repository is not a standalone, deployable distribution of the platform.
+
+
+
 ## Highlights
 
 | Capability | Description |
