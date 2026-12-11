@@ -1,8 +1,8 @@
 # Agent Responsibilities
 
-![Agent interaction](diagrams/png/agent_interaction.png)
+![Agent interaction](agent_interaction.png)
 
-[mmd](diagrams/mmd/agent_interaction.mmd) · [svg](diagrams/svg/agent_interaction.svg). Agents never communicate directly; the database is the only shared medium and the orchestrator mediates every step.
+[mmd](agent_interaction.mmd) · [svg](agent_interaction.svg). Agents never communicate directly; the database is the only shared medium and the orchestrator mediates every step.
 
 | Agent | Implemented by | Objective (from the prompt) | Sees | Cannot do |
 |---|---|---|---|---|

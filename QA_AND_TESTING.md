@@ -46,7 +46,7 @@ Demo A (several live runs settled inside both mandates), Demo B (scripted pre-ar
 
 ## How the test suite is organised (files in `sql/`)
 
-Run order and prerequisites: [historical/RUN_ORDER.md](historical/RUN_ORDER.md). `T00_helpers.sql` once, then T01-T09, benchmark and race, `Q01` last, cleanup only after evidence is recorded. Every test prints `(test_id, expected, actual, PASS|FAIL)` and a summary row. **Do not run `RACE_INV07_DBLINK.sql` with a real connection string saved in the file.**
+Run order and prerequisites: [RUN_ORDER.md](RUN_ORDER.md). `T00_helpers.sql` once, then T01-T09, benchmark and race, `Q01` last, cleanup only after evidence is recorded. Every test prints `(test_id, expected, actual, PASS|FAIL)` and a summary row. **Do not run `RACE_INV07_DBLINK.sql` with a real connection string saved in the file.**
 
 ## Archive gaps (not failures)
 

@@ -1,6 +1,6 @@
 # Source Inventory
 
-Every file supplied for packaging was inspected. Originals are preserved byte-for-byte in the private handoff package (`01_ORIGINAL_SOURCES_DO_NOT_MODIFY/`). This repository contains **sanitized public copies** only. Full SHA-256 values for the originals are in [`../checksums/SHA256SUMS_original_sources.txt`](../checksums/SHA256SUMS_original_sources.txt); hashes of the files in this repository are in [`../checksums/SHA256SUMS_public_repo.txt`](../checksums/SHA256SUMS_public_repo.txt).
+Every file supplied for packaging was inspected. Originals are preserved byte-for-byte in the private handoff package (`01_ORIGINAL_SOURCES_DO_NOT_MODIFY/`). This repository contains **sanitized public copies** only. Full SHA-256 values for the originals are in [`SHA256SUMS_original_sources.txt`](SHA256SUMS_original_sources.txt); hashes of the files in this repository are in [`SHA256SUMS_public_repo.txt`](SHA256SUMS_public_repo.txt).
 
 **47 files supplied.** Summary: 3 n8n workflow JSON files, 10 SQL migrations (001-009 plus 006b), 11 test SQL files (T00-T09 plus `T04_idempotency (1).sql`, a byte-identical duplicate of T04), 3 benchmark/concurrency SQL files, 4 utility/evidence SQL files, 2 agent prompt files, 9 original design/status documents, 3 private-only working documents, and 2 prior portfolio PDFs.
 
@@ -61,7 +61,7 @@ These are mentioned in the original `ARTIFACT_MANIFEST.md`, `ARCHITECTURE.md` or
 | Referenced item | Where referenced | Note |
 |---|---|---|
 | `000` (one-time reset SQL) | ARTIFACT_MANIFEST | Not supplied. 001 is written to be re-runnable (`if not exists`); 002-009 are not all idempotent in the same way. |
-| `docs/architecture.png` / `.jpg`, `docs/architecture.mermaid` | README, ARTIFACT_MANIFEST | Not supplied. New diagrams in [`diagrams/`](diagrams/) were generated from the supplied sources instead. |
+| `docs/architecture.png` / `.jpg`, `docs/architecture.mermaid` | README, ARTIFACT_MANIFEST | Not supplied. New diagrams in [DIAGRAM_INDEX.md](DIAGRAM_INDEX.md) were generated from the supplied sources instead. |
 | `tests/adversarial_messages.json`, `gen_t07.py` | ARTIFACT_MANIFEST, T07 header | Not supplied. The 16 adversarial messages are embedded in `T07_progress_view_adversarial.sql`. |
 | `WF_Benchmark_Runner` | ARCHITECTURE (design) | Design only. No workflow file supplied; the benchmark is implemented in SQL (`BENCH_RUN_DETERMINISTIC.sql`). |
 | `bench/RACE_INV07_DBLINK_READY.sql` | ARTIFACT_MANIFEST | Local credentialed copy; deliberately excluded and flagged DELETE by the project owner. |

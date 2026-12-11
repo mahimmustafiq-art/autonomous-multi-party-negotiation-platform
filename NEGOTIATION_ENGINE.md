@@ -6,9 +6,9 @@ Five negotiable terms: `price_per_unit_minor` (integer 1-1,000,000,000), `quanti
 
 ## Session lifecycle
 
-![Negotiation lifecycle](diagrams/png/negotiation_lifecycle.png)
+![Negotiation lifecycle](negotiation_lifecycle.png)
 
-[mmd](diagrams/mmd/negotiation_lifecycle.mmd) · [svg](diagrams/svg/negotiation_lifecycle.svg). Allowed transitions come from `core.session_transition_allowed`; labels show which code performs each one. `SETTLED`, `FAILED_NO_DEAL`, `CANCELLED` have no outgoing transitions.
+[mmd](negotiation_lifecycle.mmd) · [svg](negotiation_lifecycle.svg). Allowed transitions come from `core.session_transition_allowed`; labels show which code performs each one. `SETTLED`, `FAILED_NO_DEAL`, `CANCELLED` have no outgoing transitions.
 
 ## A turn
 
