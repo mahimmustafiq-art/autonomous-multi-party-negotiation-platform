@@ -20,7 +20,9 @@ This separation protects the underlying implementation while allowing reviewers 
 
 **Note:** This public repository is not a standalone, deployable distribution of the platform.
 
+## Project Demo
 
+Watch the project demonstration: [Autonomous Multi-Party Negotiation & Settlement Platform](https://youtu.be/1v8O8Za3aHU).
 
 ## Highlights
 
