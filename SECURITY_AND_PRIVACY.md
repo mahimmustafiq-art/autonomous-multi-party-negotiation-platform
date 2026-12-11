@@ -38,7 +38,7 @@ Defence in depth with the database as the enforcement point. See [MANDATE_AND_CO
 
 ## Public package sanitization
 
-Public copies were produced by replacing instance-specific identifiers with placeholders; see [../SANITIZATION_REPORT.md](../SANITIZATION_REPORT.md). Automated scanning is not proof that a file is free of sensitive data; review before publishing and rotate any credential that was ever exposed.
+Public copies were produced by replacing instance-specific identifiers with placeholders; see [SANITIZATION_REPORT.md](SANITIZATION_REPORT.md). Automated scanning is not proof that a file is free of sensitive data; review before publishing and rotate any credential that was ever exposed.
 
 ## Reporting
 

@@ -9,8 +9,8 @@ The Supabase SQL Editor cannot include other files, so each test is ONE Run of O
 | 2 | `T07_progress_view_adversarial.sql` | 006, 006b | 215/0 |
 | 3 | `T08_arbitration_settlement_isolation.sql` | 007 | 222/0 |
 | 4 | `T09_demoC_manipulation.sql` | 006, 007 | 31/0 (27 C-checks + 4 extra), Chat 6 |
-| 5 | `bench/RACE_INV07_DBLINK.sql` | 001-008, dblink, local connection string | 10/0 (2 blocked on lock, 1 SETTLED, 1 INVALID_STATE, settlements=1), Chat 6 |
-| 6 | `bench/BENCH_RUN_DETERMINISTIC.sql`, then `bench/report.sql` | 008 | 121/0, 15/15 |
+| 5 | `RACE_INV07_DBLINK.sql` | 001-008, dblink, local connection string | 10/0 (2 blocked on lock, 1 SETTLED, 1 INVALID_STATE, settlements=1), Chat 6 |
+| 6 | `BENCH_RUN_DETERMINISTIC.sql`, then `report.sql` | 008 | 121/0, 15/15 |
 | 7 | `Q01_mandate_compliance_audit.sql` | any | run last; expect violations=0 |
 | 8 | `cleanup.sql` / `select api.cleanup_synthetic_data('<TAG>')` | admin | only after evidence is recorded |
 

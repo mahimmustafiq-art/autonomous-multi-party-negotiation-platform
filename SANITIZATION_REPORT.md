@@ -55,7 +55,7 @@ Files not listed are byte-identical to the originals (compare `checksums/`).
 
 ## Placeholders to replace after import
 
-`REPLACE_WITH_POSTGRES_CREDENTIAL_ID`, `REPLACE_WITH_GROQ_CREDENTIAL_ID`, `REPLACE_WITH_WEBHOOK_HEADER_AUTH_CREDENTIAL_ID`, `REPLACE_WITH_PARTY_AGENT_WORKFLOW_ID`, `REPLACE_WITH_ARBITER_WORKFLOW_ID`, `REPLACE_WITH_ORCHESTRATOR_WORKFLOW_ID`, `REPLACE_WITH_WEBHOOK_ID`, `REPLACE_WITH_N8N_INSTANCE_ID`. In n8n, re-select credentials and the sub-workflows; the placeholders are not meant to be edited by hand. See [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md).
+`REPLACE_WITH_POSTGRES_CREDENTIAL_ID`, `REPLACE_WITH_GROQ_CREDENTIAL_ID`, `REPLACE_WITH_WEBHOOK_HEADER_AUTH_CREDENTIAL_ID`, `REPLACE_WITH_PARTY_AGENT_WORKFLOW_ID`, `REPLACE_WITH_ARBITER_WORKFLOW_ID`, `REPLACE_WITH_ORCHESTRATOR_WORKFLOW_ID`, `REPLACE_WITH_WEBHOOK_ID`, `REPLACE_WITH_N8N_INSTANCE_ID`. In n8n, re-select credentials and the sub-workflows; the placeholders are not meant to be edited by hand. See [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
 ## Limits of this review
 

@@ -1,14 +1,14 @@
 # Workflow Documentation
 
-Diagrams are generated from the workflow JSON; node names below are the real node names. Public copies: `workflows/*.public.json` (see [WORKFLOW_VERSION_CLASSIFICATION.md](WORKFLOW_VERSION_CLASSIFICATION.md)).
+Diagrams are generated from the workflow JSON; node names below are the real node names. Public copies: `*.public.json` (see [WORKFLOW_VERSION_CLASSIFICATION.md](WORKFLOW_VERSION_CLASSIFICATION.md)).
 
-![Call graph](diagrams/png/workflow_call_graph.png)
+![Call graph](workflow_call_graph.png)
 
 ## 1. WF_Negotiation_Orchestrator (32 nodes, 41 connections)
 
-![Orchestrator](diagrams/png/wf_negotiation_orchestrator.png)
+![Orchestrator](wf_negotiation_orchestrator.png)
 
-[mmd](diagrams/mmd/wf_negotiation_orchestrator.mmd) · [svg](diagrams/svg/wf_negotiation_orchestrator.svg) (grouping boxes are a readability aid; all edges come from the JSON)
+[mmd](wf_negotiation_orchestrator.mmd) · [svg](wf_negotiation_orchestrator.svg) (grouping boxes are a readability aid; all edges come from the JSON)
 
 | Phase | Nodes | Behaviour |
 |---|---|---|
@@ -30,9 +30,9 @@ Notes grounded in the JSON:
 
 ## 2. WF_Party_Agent (7 nodes, 7 connections)
 
-![Party agent](diagrams/png/wf_party_agent.png)
+![Party agent](wf_party_agent.png)
 
-[mmd](diagrams/mmd/wf_party_agent.mmd) · [svg](diagrams/svg/wf_party_agent.svg)
+[mmd](wf_party_agent.mmd) · [svg](wf_party_agent.svg)
 
 | Node | Behaviour |
 |---|---|
@@ -48,8 +48,8 @@ The same workflow serves ordinary turns and arbitration votes; in vote mode the 
 
 ## 3. WF_Arbiter (7 nodes, 7 connections)
 
-![Arbiter](diagrams/png/wf_arbiter.png)
+![Arbiter](wf_arbiter.png)
 
-[mmd](diagrams/mmd/wf_arbiter.mmd) · [svg](diagrams/svg/wf_arbiter.svg)
+[mmd](wf_arbiter.mmd) · [svg](wf_arbiter.svg)
 
 Same node pattern as the Party Agent with these differences: input is the arbiter view and `cfg` from `api.get_arbiter_config()`; the user message contains session, public rules, history, last feedback, allowed actions and an untrusted-text notice, **no mandate**; schema `arbiter_proposal` with `action` in `PROPOSE` / `ESCALATE_HUMAN`; message is truncated to 200 and rationale to 300 characters; no local mandate check is possible (it has no mandate), so validation is structural only. The database performs the mandate validation.
