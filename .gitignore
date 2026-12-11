@@ -4,4 +4,4 @@ __pycache__/
 
 # Keep proprietary implementation out of the public portfolio repository
 *.sql
-/WF_*.public.json
+WF_*.public.json
