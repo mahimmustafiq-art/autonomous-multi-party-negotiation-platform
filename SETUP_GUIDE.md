@@ -4,7 +4,7 @@ Prerequisites: a Supabase project (PostgreSQL), an n8n instance (Cloud or self-h
 
 ## 1. Database
 
-1. In the Supabase SQL Editor, as `postgres`, run `sql/migrations/001` ... `009` in the order given in [SQL_MIGRATION_GUIDE.md](SQL_MIGRATION_GUIDE.md), one Run per file.
+1. In the Supabase SQL Editor, as `postgres`, run `001` ... `009` in the order given in [SQL_MIGRATION_GUIDE.md](SQL_MIGRATION_GUIDE.md), one Run per file.
 2. Set the runtime role password (choose your own; never store it in a file): `alter role n8n_runtime with password '<your-own-strong-password>';`
 3. Confirm the end state: 16 `api` functions executable by `n8n_runtime` (007 and 009 print this).
 4. In Supabase settings, make sure the schemas `core`, `private`, `api`, `bench` are **not** exposed through the API.
@@ -30,10 +30,10 @@ After import:
 
 ## 4. First run (Demo A, synthetic data)
 
-Execute the orchestrator from `Manual Trigger (Demo A)`. It registers two demo parties and runs a full negotiation with the fixed demo mandates (test tag `DEMO_A`). Inspect with `sql/tools/DEMO_A_EVIDENCE.sql` and `sql/tools/Q01_mandate_compliance_audit.sql`. Remove demo data afterwards with `select api.cleanup_synthetic_data('DEMO_A');`.
+Execute the orchestrator from `Manual Trigger (Demo A)`. It registers two demo parties and runs a full negotiation with the fixed demo mandates (test tag `DEMO_A`). Inspect with `DEMO_A_EVIDENCE.sql` and `Q01_mandate_compliance_audit.sql`. Remove demo data afterwards with `select api.cleanup_synthetic_data('DEMO_A');`.
 
 LLM results vary run to run: a run may settle, end in arbitration, or end in human review or no deal. All are valid outcomes.
 
 ## 5. Optional: database tests
 
-Install `sql/tests/T00_helpers.sql` once, then run the other test files as described in [QA_AND_TESTING.md](QA_AND_TESTING.md). These insert synthetic data and clean up after themselves (T01-T06 use `cleanup.sql`).
+Install `T00_helpers.sql` once, then run the other test files as described in [QA_AND_TESTING.md](QA_AND_TESTING.md). These insert synthetic data and clean up after themselves (T01-T06 use `cleanup.sql`).

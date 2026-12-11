@@ -1,8 +1,8 @@
 # System Architecture
 
-![Master architecture](diagrams/png/master_architecture.png)
+![Master architecture](master_architecture.png)
 
-Diagram sources: [mmd](diagrams/mmd/master_architecture.mmd) · [svg](diagrams/svg/master_architecture.svg). See also [MASTER_ARCHITECTURE_DIAGRAM.md](MASTER_ARCHITECTURE_DIAGRAM.md) and [DIAGRAM_INDEX.md](DIAGRAM_INDEX.md).
+Diagram sources: [mmd](master_architecture.mmd) · [svg](master_architecture.svg). See also [MASTER_ARCHITECTURE_DIAGRAM.md](MASTER_ARCHITECTURE_DIAGRAM.md) and [DIAGRAM_INDEX.md](DIAGRAM_INDEX.md).
 
 ## Principle
 
@@ -41,7 +41,7 @@ Diagram sources: [mmd](diagrams/mmd/master_architecture.mmd) · [svg](diagrams/s
 
 ## Differences between the original design document and the implementation
 
-The original `ARCHITECTURE.md` (kept in [historical/](historical/ARCHITECTURE_original_design.md)) was written before implementation. The supplied code differs in these places; this documentation follows the code.
+The original `ARCHITECTURE.md` (kept in [historical/](ARCHITECTURE_original_design.md)) was written before implementation. The supplied code differs in these places; this documentation follows the code.
 
 | Design document | Implementation |
 |---|---|

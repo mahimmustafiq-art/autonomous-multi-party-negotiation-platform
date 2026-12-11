@@ -1,8 +1,8 @@
 # Settlement Process
 
-![Settlement lifecycle](diagrams/png/settlement_lifecycle.png)
+![Settlement lifecycle](settlement_lifecycle.png)
 
-[mmd](diagrams/mmd/settlement_lifecycle.mmd) · [svg](diagrams/svg/settlement_lifecycle.svg)
+[mmd](settlement_lifecycle.mmd) · [svg](settlement_lifecycle.svg)
 
 A settlement is created **only** by `core.settle_session` (internal, never granted to `n8n_runtime`) from the exact structured terms stored on the offer. Chat text never participates.
 

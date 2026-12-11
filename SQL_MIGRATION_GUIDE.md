@@ -1,6 +1,6 @@
 # SQL Migration Guide
 
-All SQL is run as the admin (`postgres`) role, one Run per file, in the Supabase SQL Editor. Order and dependencies below were derived from the headers and bodies of the supplied files. See [`diagrams/png/sql_migration_order.png`](diagrams/png/sql_migration_order.png).
+All SQL is run as the admin (`postgres`) role, one Run per file, in the Supabase SQL Editor. Order and dependencies below were derived from the headers and bodies of the supplied files. See [`sql_migration_order.png`](sql_migration_order.png).
 
 ## Order
 
